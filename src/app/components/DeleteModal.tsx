@@ -8,7 +8,7 @@ export function DeleteModal({ book, onClose, onConfirm }: { book: any, onClose: 
         <AlertDialogHeader>
           <AlertDialogTitle className="text-red-600">Hapus Buku?</AlertDialogTitle>
           <AlertDialogDescription>
-            Yakin mau hapus "{book?.title}"? Aksi ini permanen, bro.
+            Ingin hapus judul "{book?.title}" dari daftar?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

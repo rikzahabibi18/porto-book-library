@@ -1,4 +1,3 @@
-// src/app/components/BookModal.tsx
 import { useState } from "react";
 import { BookOpen, X, ChevronDown } from "lucide-react";
 import { Book, Category, Status } from "../../types/book";
@@ -22,149 +21,142 @@ export function BookModal({ mode, book, onClose, onSave }: ModalProps) {
           year: book.year,
           isbn: book.isbn,
         }
-      : EMPTY_FORM
+      : { ...EMPTY_FORM, status: "Available" as Status }
   );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim() || !form.author.trim()) return;
-    onSave(form);
+
+    const finalData = {
+      ...form,
+      status: mode === "add" ? ("Available" as Status) : form.status,
+    };
+
+    onSave(finalData);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      {/* Modal Container */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+      {/* Backdrop dengan blur yang lebih smooth */}
+      <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-[2px]" onClick={onClose} />
+      
+      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-100">
+        {/* Header - Tema Serasi Indigo */}
+        <div className="flex items-center justify-between px-6 py-5 border-b border-gray-50 bg-indigo-50/30">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center">
-              <BookOpen className="w-4 h-4 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-indigo-200 shadow-lg">
+              <BookOpen className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 className="text-gray-900 font-semibold">
-                {mode === "add" ? "Add New Book" : "Edit Book"}
+              <h2 className="text-gray-900 font-bold tracking-tight">
+                {mode === "add" ? "Tambah Koleksi" : "Update Informasi"}
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                {mode === "add"
-                  ? "Fill in the details to add a book"
-                  : "Update book information"}
+              <p className="text-[11px] text-indigo-500 uppercase font-bold tracking-wider">
+                {mode === "add" ? "New Entry" : "Edit Mode"}
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+          <button 
+            onClick={onClose} 
+            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:bg-white hover:text-gray-600 transition-all shadow-sm border border-transparent hover:border-gray-100"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="px-6 py-6 space-y-5">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Book Title <span className="text-rose-500">*</span>
-              </label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 ml-1">Judul Buku</label>
               <input
                 type="text"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                placeholder="e.g. The Great Gatsby"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                placeholder="Masukkan judul buku..."
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
                 required
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Author <span className="text-rose-500">*</span>
-              </label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 ml-1">Penulis</label>
               <input
                 type="text"
                 value={form.author}
                 onChange={(e) => setForm({ ...form, author: e.target.value })}
-                placeholder="e.g. F. Scott Fitzgerald"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                placeholder="Nama penulis..."
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none"
                 required
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Category</label>
+            {/* Layout dinamis: Jika add kategori full, jika edit kategori bagi 2 dengan status */}
+            <div className={mode === "add" ? "sm:col-span-2" : "sm:col-span-1"}>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 ml-1">Kategori</label>
               <div className="relative">
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value as Category })}
-                  className="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition pr-9"
+                  className="w-full appearance-none px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none cursor-pointer"
                 >
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                 </select>
                 <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
               </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Status</label>
-              <div className="relative">
-                <select
-                  value={form.status}
-                  onChange={(e) => setForm({ ...form, status: e.target.value as Status })}
-                  className="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition pr-9"
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s} value={s}>{s}</option>
-                  ))}
-                </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+            {mode === "edit" && (
+              <div className="sm:col-span-1">
+                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 ml-1">Status</label>
+                <div className="relative">
+                  <select
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value as Status })}
+                    className="w-full appearance-none px-4 py-3 rounded-xl border border-indigo-100 bg-indigo-50/50 text-indigo-700 font-semibold text-sm focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all outline-none cursor-pointer"
+                  >
+                    {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-indigo-400 pointer-events-none" />
+                </div>
               </div>
-            </div>
+            )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Year Published</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 ml-1">Tahun Terbit</label>
               <input
                 type="number"
                 value={form.year}
                 onChange={(e) => setForm({ ...form, year: parseInt(e.target.value) || 2024 })}
-                min={1000}
-                max={new Date().getFullYear()}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm focus:ring-2 focus:ring-indigo-500 transition-all outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">ISBN</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 ml-1">ISBN</label>
               <input
                 type="text"
                 value={form.isbn}
                 onChange={(e) => setForm({ ...form, isbn: e.target.value })}
-                placeholder="978-x-xxx-xxxxx-x"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                placeholder="978-..."
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm focus:ring-2 focus:ring-indigo-500 transition-all outline-none"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors"
+          <div className="flex items-center justify-end gap-3 pt-4">
+            <button 
+              type="button" 
+              onClick={onClose} 
+              className="px-5 py-3 rounded-xl text-sm font-bold text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-all"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all"
+            <button 
+              type="submit" 
+              className="px-8 py-3 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-100 transition-all active:scale-95"
             >
-              {mode === "add" ? "Add Book" : "Save Changes"}
+              {mode === "add" ? "Tambah Buku" : "Update Data"}
             </button>
           </div>
         </form>
